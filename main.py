@@ -21,7 +21,13 @@ def main() -> None:
     assert LINE.strip(), "line must not be only whitespace"
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+    target = out_dir / "entry.txt"
+    target.write_text(LINE, encoding="utf-8")
+    # Read back and verify: the file on disk must be exactly the line,
+    # so a partial write or encoding slip can never pass silently.
+    written = target.read_text(encoding="utf-8")
+    assert written == LINE, "entry.txt on disk differs from LINE"
+    assert 1 <= len(written) <= 200, f"written line is {len(written)} chars"
 
 
 if __name__ == "__main__":
